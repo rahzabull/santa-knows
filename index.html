@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Sit on Santa's lap. Answer his questions. He already knows the truth.">
+<meta property="og:title" content="Santa Knows Too Much">
+<meta property="og:description" content="Sit on Santa's lap. He already knows the truth.">
+<meta property="og:image" content="https://rahzabull.github.io/santa-knows/img/santa-happy.webp">
+<link rel="icon" href="img/santa-face.png">
+<title>Santa Knows Too Much</title>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&family=Special+Elite&display=swap">
+<style>
+/* Layout (from the Figma board): red card, Santa's den scene fading into the red, nice-o-meter across the top of the scene, tilted white speech bubble overlapping the scene, dark-red answer pills below. Single committed look. */
+:root{
+  --bg:#952c2c; --bg-deep:#7e2122; --pill:#770b0b; --pill-edge:#cf3632; --pill-hover:#8c1414;
+  --cream:#fff7ec; --paper:#f4e9d2; --ink:#2b1410; --gold:#f6b933; --muted:#f3c9c2;
+  --display:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;
+  --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --type:"Special Elite","Courier New",ui-monospace,monospace;
+  color-scheme:dark;
+}
+html,body{min-height:100%}
+html{font-size:clamp(16px, 0.8vw + 10px, 22px)}
+body{background-color:var(--bg);background-image:radial-gradient(ellipse 70% 60% at 50% 40%, var(--bg) 20%, transparent 75%),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22260%22 height=%22260%22 viewBox=%220 0 260 260%22%3E%3Cg fill=%22none%22 stroke=%22%23ffd9c9%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 opacity=%22.09%22%3E %3Cg transform=%22translate%2840 44%29%22%3E%3Cpath d=%22M0-18V18M-15.6-9L15.6 9M-15.6 9L15.6-9%22/%3E%3Cpath d=%22M-5-14L0-9 5-14M-5 14L0 9 5 14%22/%3E%3C/g%3E %3Cg transform=%22translate%28176 36%29%22%3E%3Cpath d=%22M0-14l4 9 10 1-7.5 7 2 10-8.5-5-8.5 5 2-10-7.5-7 10-1z%22/%3E%3C/g%3E %3Cg transform=%22translate%28120 120%29%22%3E%3Cpath d=%22M0-24L16 0H8L20 16H-20L-8 0H-16Z%22/%3E%3Cpath d=%22M0 16V24%22/%3E%3C/g%3E %3Cg transform=%22translate%28212 150%29%22%3E%3Crect x=%22-15%22 y=%22-10%22 width=%2230%22 height=%2224%22 rx=%223%22/%3E%3Cpath d=%22M0-10V14M-15 0H15M0-10c-4-10-14-8-10-2M0-10c4-10 14-8 10-2%22/%3E%3C/g%3E %3Cg transform=%22translate%2852 196%29%22%3E%3Cpath d=%22M6 22V-8a10 10 0 0 0-20 0%22/%3E%3Cpath d=%22M6 4l-6-4M6 14l-6-4M-14-8l6 3%22/%3E%3C/g%3E %3Cg transform=%22translate%28160 218%29%22%3E%3Cpath d=%22M0-12V12M-10.4-6L10.4 6M-10.4 6L10.4-6%22/%3E%3C/g%3E %3Ccircle cx=%2296%22 cy=%2240%22 r=%222.5%22/%3E%3Ccircle cx=%22232%22 cy=%2292%22 r=%222%22/%3E%3Ccircle cx=%2224%22 cy=%22118%22 r=%222.5%22/%3E%3Ccircle cx=%22110%22 cy=%22200%22 r=%222%22/%3E%3Ccircle cx=%22240%22 cy=%22236%22 r=%222.5%22/%3E %3C/g%3E%3C/svg%3E");background-size:auto,260px 260px;background-attachment:fixed;color:var(--cream);font-family:var(--body);font-size:1rem;line-height:1.4;
+  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));padding-block:clamp(36px, 7vh, 80px) 28px;overflow-x:hidden}
+main{max-width:min(920px, 100%);margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;letter-spacing:.3px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* scene */
+.scene{position:relative;width:100%;aspect-ratio:3/2;max-width:100%}
+.scene .shots{position:absolute;inset:0;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 10%,#000 72%,transparent 100%);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 10%,#000 72%,transparent 100%);mask-composite:intersect}
+.scene img.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s ease}
+.scene img.shot.on{opacity:1}
+.scene.bump .shots{animation:bump .35s}
+@keyframes bump{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hud{position:absolute;left:9%;right:9%;top:2%;display:flex;flex-direction:column;align-items:stretch;gap:clamp(28px,4vw,44px)}
+.meter{position:relative;height:clamp(12px,1.6vw,20px);border-radius:999px;background:linear-gradient(90deg,#fe3937 0%,#fb7835 30%,#f6b933 52%,#a6d22c 75%,#18d70a 100%);box-shadow:0 2px 0 #0004,inset 0 0 0 1.5px #0003}
+.meter img{position:absolute;top:50%;width:clamp(44px,7vw,80px);height:auto;transform:translate(-50%,-55%);transition:left .7s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 3px 4px #0007)}
+.qcount{align-self:center;font-size:.72rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;background:#0007;padding:3px 9px;border-radius:999px}
+
+.bubble{position:relative;z-index:2;align-self:flex-end;width:min(86%, 40rem);margin-right:2%;font-size:1.2rem;margin-top:-11%;display:flex;align-items:center;justify-content:center;text-align:center;background:#fff;color:var(--ink);border-radius:22px;padding:1.1em 1.4em 1.2em;font-weight:800;transform:rotate(-2.5deg);box-shadow:0 8px 0 #0002;min-height:5.2em;margin-bottom:clamp(14px,2.5vw,26px)}
+.bubble::before{content:"";position:absolute;top:-16px;left:18%;border:14px solid transparent;border-bottom:18px solid #fff;border-top:0;transform:skewX(-18deg)}
+.bubble .who{display:block;text-align:center;font-family:var(--display);font-weight:400;color:var(--bg);font-size:.82rem;letter-spacing:.08em;margin-bottom:2px}
+.bubble p{margin:0}
+.you{align-self:flex-start;max-width:85%;background:var(--bg-deep);border:2px dashed #ffffff55;color:var(--cream);padding:9px 13px;border-radius:16px 16px 16px 4px;font-weight:800;font-size:.95rem}
+.you::before{content:"You: ";color:var(--gold)}
+.evidence{background:var(--paper);color:var(--ink);font-family:var(--type);padding:14px 16px 16px;border-radius:4px;transform:rotate(-1.5deg);box-shadow:0 8px 18px #0006;position:relative;animation:slide .45s cubic-bezier(.2,1.3,.4,1)}
+.evidence .from{font-family:var(--body);font-size:.7rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#7a5b3c;margin-bottom:6px;padding-right:84px}
+.evidence .stamp{position:absolute;top:8px;right:10px;border:3px solid var(--pill-edge);color:var(--pill-edge);font-family:var(--display);padding:0 8px;transform:rotate(8deg);font-size:1rem}
+@keyframes slide{from{transform:translateY(30px) rotate(6deg);opacity:0}}
+#thread{display:flex;flex-direction:column;gap:12px}
+
+.choices{display:flex;flex-direction:column;gap:12px;align-items:center}
+.choice{width:80%;font-size:1.08rem;text-align:center;padding:13px 18px;border-radius:22px;border:2px solid var(--pill-edge);background:var(--pill);color:var(--cream);font-weight:800;line-height:1.3;transition:background .15s,transform .08s}
+.choice:hover{background:var(--pill-hover)}
+.choice:active{transform:scale(.98)}
+.cta{font-family:var(--display);font-size:1.3rem;padding:13px 30px;border:0;border-radius:999px;background:var(--cream);color:var(--pill);box-shadow:0 5px 0 var(--pill);transition:transform .08s}
+.cta:disabled{opacity:.85;cursor:default;animation:pulse 0.5s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.04)}}
+.cta:active{transform:translateY(3px);box-shadow:0 2px 0 var(--pill)}
+
+/* intro */
+.intro{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.intro h1{font-size:clamp(2.3rem,8vw,5rem);line-height:.95;margin-top:-10%;position:relative;z-index:2;text-shadow:0 4px 0 var(--pill)}
+.intro h1 span{color:var(--gold)}
+.intro p{margin:0;max-width:34ch;color:var(--muted);font-weight:700}
+.namebox{display:flex;flex-direction:column;gap:6px;width:100%;max-width:440px;text-align:left}
+.namebox label{font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:900}
+.namebox input{font:inherit;font-weight:800;padding:12px 16px;border-radius:22px;border:2px solid var(--pill-edge);background:var(--pill);color:var(--cream)}
+.namebox input::placeholder{color:#ffffff80}
+.found{font-size:.85rem;color:var(--muted);font-weight:700}
+
+/* ending */
+.ending{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.card{position:relative;z-index:2;width:90%;margin-top:-16%;background:#fff;color:var(--ink);border-radius:24px;padding:20px 18px;transform:rotate(-1.5deg);box-shadow:0 10px 0 var(--pill);display:flex;flex-direction:column;gap:8px;align-items:center}
+.card>*{transform:rotate(1.5deg)}
+.card .eyebrow{font-size:.72rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#8a5a4a}
+.card .emoji{font-size:4rem;line-height:1}
+.card h2{font-size:clamp(1.8rem,6vw,3.4rem);color:var(--bg);line-height:1}
+.card p{margin:0;max-width:36ch;font-weight:800}
+.stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.stats span{background:#fbe3dc;border-radius:999px;padding:5px 11px;font-size:.8rem;font-weight:900;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ghost{padding:12px 22px;border-radius:999px;border:2px solid var(--pill-edge);background:var(--pill);color:var(--cream);font-weight:800}
+.toast{min-height:1.3em;font-size:.88rem;color:var(--gold);font-weight:800}
+.sharetext{width:90%;font:inherit;font-size:.85rem;border-radius:14px;padding:10px;background:var(--bg-deep);color:var(--cream);border:1px solid var(--pill-edge);resize:none}
+.foot{font-size:.75rem;color:var(--muted)}
+.snd{position:fixed;z-index:20;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:46px;height:46px;border-radius:50%;border:2px solid var(--pill-edge);background:var(--pill);color:var(--cream);display:grid;place-items:center;box-shadow:0 3px 0 #0005;transition:transform .1s}
+.snd:hover{transform:scale(1.06)}
+.snd:active{transform:scale(.95)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<main id="app"></main>
+
+<script>
+const SHARE_URL = "https://rahzabull.github.io/santa-knows/";
+const ROUNDS = 6;
+const MOODS = ["neutral","happy","angry","confused","shock","blush","naked","bong","slap","gun"];
+const Q = [
+ {q:"{n}. Why did a pigeon file a restraining order against you in March?", o:[
+  {t:"charm",a:"Santa, has anyone told you your beard is majestic?", r:"Stop it. …Keep going. Okay, the pigeon thing is forgiven."},
+  {t:"lie",  a:"I have never met a pigeon in my life.", r:"Never met one? Gerald says otherwise. Gerald has a lawyer now.", ev:"Pigeon court filing #4471: “Human chased me for 2km yelling ‘GIVE ME BACK MY HOT DOG’.” Signed with one footprint."},
+  {t:"truth",a:"He stole my hot dog. It was war.", r:"A hot dog war. Honestly? Valid. Gerald is a known criminal."},
+  {t:"chaos",a:"That pigeon and I are married now.", r:"…Congratulations? Jingles, add a second stocking. A very small one."}]},
+ {q:"Why does your Google history say “can you sue a ghost” at 3:47am?", o:[
+  {t:"charm",a:"Forget the ghost. Is that new beard oil? You're glowing.", r:"It's cinnamon. Thank you for noticing. Nobody ever notices."},
+  {t:"lie",  a:"Someone else used my phone.", r:"Someone else? It was followed by “ok but what if the ghost started it”.", ev:"Search history, 3:47am: “can you sue a ghost” → “ok but what if the ghost started it” → “ghost lawyer near me”"},
+  {t:"truth",a:"The ghost started it, Santa.", r:"They always start it. I've been fighting the one in my chimney since 1974."},
+  {t:"chaos",a:"I AM the ghost. Boo. Where's my gift.", r:"Ghosts don't get gifts, they get exorcisms. Sit still."}]},
+ {q:"Explain why you tried to return a half-eaten birthday cake to a shop.", o:[
+  {t:"charm",a:"I'd return every cake on earth just to sit on this lap again.", r:"Ho ho… oh. Oh my. Jingles, open a window."},
+  {t:"lie",  a:"That wasn't me, I don't even like cake.", r:"Don't like cake? The shop has CCTV. You argued for 40 minutes. You had a PowerPoint.", ev:"CCTV still, 6:12pm: customer holding half a cake and a laptop. Slide title: “WHY THIS IS A DEFECTIVE CAKE”."},
+  {t:"truth",a:"It was a bad cake. I had receipts. And a PowerPoint.", r:"The PowerPoint was actually very good. The fonts were nice. Still unhinged."},
+  {t:"chaos",a:"The cake looked at me wrong.", r:"Cakes don't have eyes, {n}. …Do they? Jingles, do cakes have eyes?"}]},
+ {q:"Why are you in 9 group chats with your own name as the group name?", o:[
+  {t:"charm",a:"I'd make a 10th group chat just for you, Santa.", r:"A whole group chat? For me? What would you call it? …Don't answer. I'm blushing."},
+  {t:"lie",  a:"That's a normal amount of group chats.", r:"Normal? One of them is just you and a fridge. The fridge left.", ev:"WhatsApp group “{n} 🔥 {n} 🔥 {n}”. Members: you, “Smart Fridge (LG)”. Fridge has left the group."},
+  {t:"truth",a:"I like talking to myself. I'm great company.", r:"That's… actually healthy? I talk to myself all year. The reindeer don't listen."},
+  {t:"chaos",a:"They're for my 9 personalities. You've met Kevin.", r:"I have met Kevin. Kevin is on the naughty list. Kevin knows what he did."}]},
+ {q:"Why did you try to pay your rent with a coupon for one free garlic bread?", o:[
+  {t:"charm",a:"Forget rent. I'd pay you in garlic bread every single day.", r:"Cheesy garlic bread? You know the way to my heart, {n}."},
+  {t:"lie",  a:"I always pay rent on time with real money.", r:"Real money? Your landlord framed the coupon. It's in his hallway.", ev:"Rent payment, 1 November: “1x FREE GARLIC BREAD (exp. 2019)”. Landlord's response: “???”"},
+  {t:"truth",a:"It was a really good garlic bread.", r:"Was it the cheesy one? …Ho ho. Respect. Terrible financial plan though."},
+  {t:"chaos",a:"Garlic bread is a currency in my heart.", r:"Then your heart is in debt, {n}. Massive debt."}]},
+ {q:"Why did you yell “I'M THE MAIN CHARACTER” in a supermarket?", o:[
+  {t:"charm",a:"You're the main character, Santa. I'm just lucky to be in your episode.", r:"That's the nicest thing anyone has said on this lap. Mrs Claus can never know."},
+  {t:"lie",  a:"I would never be that loud in public.", r:"Never? A toddler recorded it. It has 2 million views. You did a twirl.", ev:"Video by @baby_oliver_official: “crazy person in aisle 7 😭” — 2.1M views. Top comment: “the twirl tho”"},
+  {t:"truth",a:"I was emotional. The cereal was on sale.", r:"Cereal sales do something to people. I once cried at a discount on carrots."},
+  {t:"chaos",a:"I AM the main character. You're a side quest, Santa.", r:"A SIDE QUEST? I'm a whole franchise, {n}. I have a movie. Twelve, actually."}]},
+ {q:"Did you teach your neighbour's parrot to scream my name at night?", o:[
+  {t:"charm",a:"The parrot screams your name because it's obsessed with you. Same.", r:"Same? …SAME? Jingles, I need a minute."},
+  {t:"lie",  a:"I don't even know a parrot.", r:"Don't know one? It screams “SANTA IS A FRAUD” in your exact voice.", ev:"Audio clip, 2:30am, neighbour's balcony: parrot screaming “SANTA IS A FRAUD” then laughing exactly like you."},
+  {t:"truth",a:"Yes. I'm not sorry. He's very talented.", r:"He IS talented. He did my laugh better than me. I'm hurt AND impressed."},
+  {t:"chaos",a:"The parrot taught ME, Santa.", r:"So the parrot's the mastermind. Jingles, put the parrot on the list."}]},
+ {q:"Why did you wear sunglasses to your own video call for 3 hours?", o:[
+  {t:"charm",a:"I wore them because looking at you directly is too much.", r:"Too much? Ho ho. Stop. I'm going red. Redder."},
+  {t:"lie",  a:"My eyes are sensitive to light.", r:"Sensitive? You turned off the lights and kept them on. It was night. Indoors.", ev:"Meeting recording: 3h 04m. You, in sunglasses, in the dark, nodding. Boss: “are you asleep?” You: “I'm in my era.”"},
+  {t:"truth",a:"I was asleep behind them. Best meeting ever.", r:"Genius. Evil, but genius. I'm stealing this for the elf meetings."},
+  {t:"chaos",a:"The sunglasses were wearing me.", r:"Okay, nobody is wearing anyone in this grotto. Calm down."}]},
+ {q:"Be honest. Did you lick the TV remote to “claim it” at Christmas dinner?", o:[
+  {t:"charm",a:"You can have the remote. You can have anything you want.", r:"Anything? Careful, {n}. I have a list. A long one."},
+  {t:"lie",  a:"That's disgusting. I'd never.", r:"Never? Your cousin has the remote in a ziplock bag as evidence.", ev:"Evidence bag #12: one TV remote. Label: “HE LICKED IT. 25 DEC. 8:41PM. HE SAID ‘MINE’.”"},
+  {t:"truth",a:"It worked. Nobody touched it for 3 days.", r:"Terrible. Effective. Disgusting. I'll be honest, I've thought about it."},
+  {t:"chaos",a:"I'm going to lick YOUR remote, Santa.", r:"I don't have a remote. Stay away from the sleigh controls. STAY. AWAY."}]},
+ {q:"Why did you tell 40 people at a wedding that you're a “retired dolphin”?", o:[
+  {t:"charm",a:"Forget dolphins. You're the most magnificent creature I've ever met.", r:"Magnificent? Rudolph has never said that to me. Not once."},
+  {t:"lie",  a:"I would never lie at a wedding.", r:"Never? The bride's speech mentions you. By name. And by species.", ev:"Wedding speech transcript: “…and thank you to {n}, who told my grandma he's a retired dolphin. She believes him.”"},
+  {t:"truth",a:"I panicked when they asked what I do for work.", r:"Fair. When people ask me, I say “logistics”. It's technically true."},
+  {t:"chaos",a:"I'm not retired. I'm still an active dolphin.", r:"Then swim, {n}. Swim away from my lap right now."}]},
+ {q:"Did you start a cult at your office called “The Snack Drawer”?", o:[
+  {t:"charm",a:"You can be our cult leader. We'll worship you instead of the cheese puffs.", r:"Worship me? With robes? I… wouldn't hate it."},
+  {t:"lie",  a:"Cult? No. It's a normal drawer.", r:"Normal? There are robes. There's a chant. HR sent me the minutes.", ev:"Meeting minutes, Snack Drawer weekly: “Item 1: worship the cheese puffs. Item 2: Dave is banned for eating the last cheese puff.”"},
+  {t:"truth",a:"Yes. We worship the cheese puffs. Membership is open.", r:"Is… is there a Christmas special? Asking for an elf. Asking for me."},
+  {t:"chaos",a:"You're already a member, Santa. You just don't know yet.", r:"…That explains the robe in my closet. Jingles, burn the robe."}]},
+ {q:"Why did you name your Wi-Fi “Santa Isn't Real”, {n}?", o:[
+  {t:"lie",  a:"I didn't. That's my neighbour's Wi-Fi.", r:"Your neighbour's? It was renamed from your laptop. On Christmas Eve. Cold.", ev:"Router admin page: network name “Santa Isn't Real”. Changed from {n}'s laptop, 24 Dec, 11:58pm."},
+  {t:"truth",a:"I wanted to see if you'd notice.", r:"I noticed. I cried in the sleigh. Rudolph had to drive."},
+  {t:"chaos",a:"Santa isn't real. I'm sitting on a very convincing man.", r:"I am VERY real. Feel this beard. Actually, don't."},
+  {t:"charm",a:"I renamed it “Santa Is My Favourite Person” yesterday.", r:"You did? Ho ho. Jingles, check. …Oh. Oh, they really did."}]},
+ {q:"Why did your smart fridge email me asking for help?", o:[
+  {t:"lie",  a:"My fridge loves me. We're very close.", r:"Loves you? It wrote “please. send help.” It's a fridge, {n}.", ev:"Email from Smart Fridge: “please. he talks to me at 3am. about his ex. send help.”"},
+  {t:"truth",a:"I tell it my secrets. It's a great listener.", r:"It IS a great listener. It's also in therapy now."},
+  {t:"chaos",a:"That fridge is a liar and I'll prove it in court.", r:"You're suing a fridge? Busy year, {n}."},
+  {t:"charm",a:"I only talk to the fridge because you never pick up.", r:"I was busy… delivering… oh, {n}. I'll pick up next time."}]},
+ {q:"Why did you bring a live goose to a job interview?", o:[
+  {t:"lie",  a:"That was a very big duck.", r:"A big duck? HR posted about it. The goose got hired too.", ev:"LinkedIn post by HR: “Candidate brought an emotional support goose. Goose bit the CEO. Both were hired.”"},
+  {t:"truth",a:"He's my emotional support goose. His name is Kevin Jr.", r:"An emotional support goose. I respect it. Geese are terrifying."},
+  {t:"chaos",a:"The goose was interviewing. I was just the driver.", r:"…Did the goose get the job? Don't tell me. It did."},
+  {t:"charm",a:"Next time I'll bring you. You're my emotional support Santa.", r:"Emotional support Santa. Oh no. I'm getting misty."}]},
+ {q:"Why did you stand up and clap when your train arrived?", o:[
+  {t:"lie",  a:"I've never clapped on public transport in my life.", r:"Never? You bowed. On a train. At the station.", ev:"Passenger complaint, Train 404: “man stood up, clapped, yelled WE MADE IT, then bowed to everyone.”"},
+  {t:"truth",a:"The driver did a great job. Someone had to say it.", r:"That's actually lovely. Weird. But lovely."},
+  {t:"chaos",a:"I clap everywhere. I clapped at my own birth.", r:"You were a very confident baby, I'll give you that."},
+  {t:"charm",a:"I'd give you a standing ovation right now, Santa.", r:"On my lap? Sit down. …Okay. One more clap."}]},
+ {q:"Why did you leave a two-star review for the moon?", o:[
+  {t:"lie",  a:"I would never review the moon.", r:"Never? “Smaller than in the pictures.” That's your writing style.", ev:"Review of “The Moon” ★★☆☆☆: “too far. kind of round. smaller than in the pictures.”"},
+  {t:"truth",a:"It was smaller than in the pictures.", r:"It's actually quite big, {n}. You were just far away."},
+  {t:"chaos",a:"The moon knows what it did.", r:"The moon is innocent. Leave the moon out of this."},
+  {t:"charm",a:"I'd give you five stars. Actually six. Is that allowed?", r:"Six stars? Jingles, update the system. We need a sixth star."}]},
+ {q:"Why did you text your boss “love you” and then fake your own death?", o:[
+  {t:"lie",  a:"That was autocorrect.", r:"Autocorrect? Your status said “deceased” one minute later.", ev:"Work chat, 4:58pm: “love you”. Status at 4:59pm: “deceased. please do not contact.”"},
+  {t:"truth",a:"I panicked. I live in a new city now.", r:"New city, new name? Same lap though. I recognise those knees."},
+  {t:"chaos",a:"I'm still dead. You're talking to a ghost.", r:"You're very warm for a ghost, {n}."},
+  {t:"charm",a:"That “love you” was actually meant for you, Santa.", r:"For me? Ho… ho. I don't know what to do with my hands."}]},
+ {q:"Why did you hide in a wardrobe at your own birthday party?", o:[
+  {t:"lie",  a:"I was getting more ice.", r:"More ice? The wardrobe door closed by itself, did it?", ev:"Party video: 20 people sing “Happy Birthday” to an empty chair. A wardrobe door closes slowly."},
+  {t:"truth",a:"Too many people. The wardrobe was peaceful.", r:"Honestly? Relatable. I hide in the sleigh every January."},
+  {t:"chaos",a:"I live in the wardrobe now. The rent is great.", r:"Good storage too. I see the appeal."},
+  {t:"charm",a:"I'd leave any wardrobe if you were at the party.", r:"You'd leave the wardrobe? For me? I'm honoured. Truly."}]},
+ {q:"Why did you hiss at a cat to “establish dominance”?", o:[
+  {t:"lie",  a:"I love cats. I would never hiss.", r:"Love cats? The cat won. You left crying.", ev:"Doorbell cam: you, on all fours, hissing at a cat. The cat hisses back. You leave in tears."},
+  {t:"truth",a:"The cat started it. And yes, I lost.", r:"Everybody loses to cats. Even me. Especially me."},
+  {t:"chaos",a:"I am the cat now.", r:"No you're not. Cats can't read. Sit up."},
+  {t:"charm",a:"I'd never hiss at you, Santa. I'd purr.", r:"Purr? Oh no. Mrs Claus is going to hear about this."}]},
+ {q:"Why did you propose to a mannequin at the mall?", o:[
+  {t:"lie",  a:"That was a real person.", r:"A real person? Mall security says she's mostly plastic.", ev:"Mall security report: “customer knelt, offered a ring pop to a mannequin, said ‘you're the one’.”"},
+  {t:"truth",a:"She didn't say no.", r:"She didn't say yes either, {n}. Communication matters."},
+  {t:"chaos",a:"We're engaged. You're invited.", r:"I'll bring a gift. A ring that isn't made of candy."},
+  {t:"charm",a:"Honestly? I'd rather propose to you, Santa.", r:"Me? I'm married! …But I'm flattered. Very flattered."}]},
+ {q:"Why does your step counter say you walked 40km inside your house?", o:[
+  {t:"lie",  a:"I go on long runs every morning.", r:"Long runs? 211 trips to the fridge. The fridge emailed me.", ev:"Fitness app: 40.2km. Route: sofa ↔ fridge. 211 round trips. Average speed: hungry."},
+  {t:"truth",a:"I was looking for snacks. All day.", r:"211 trips. That's not hunger, that's a quest."},
+  {t:"chaos",a:"I was running from my responsibilities.", r:"Did you outrun them? …They're sitting on my other knee."},
+  {t:"charm",a:"I'd walk 40km just to sit on this lap.", r:"40km? For this lap? Ho ho. It is a very good lap."}]},
+ {q:"Why did you high-five a stranger who was waving at someone else?", o:[
+  {t:"lie",  a:"That never happened. I'm very aware of my surroundings.", r:"Very aware? You high-fived a lamppost. Then apologised to it.", ev:"Street cam: stranger waves, you sprint in for a high five, stranger walks past. You high-five a lamppost. You say “sorry”."},
+  {t:"truth",a:"Yes. And I committed. I high-fived the lamppost.", r:"Committing to the bit. I respect the bit."},
+  {t:"chaos",a:"The stranger was waving at me in a past life.", r:"We're not doing past lives today, {n}."},
+  {t:"charm",a:"I'd never leave you hanging, Santa.", r:"No? Then up top. …Ho ho! Great high five."}]},
+ {q:"Why did you microwave fish at the office and blame the intern?", o:[
+  {t:"lie",  a:"I don't even like fish.", r:"Don't like fish? The intern was in Spain. On holiday.", ev:"Office kitchen log: “fish, 12:03pm, 6 minutes.” Fingerprints on the microwave: yours. Intern: in Spain."},
+  {t:"truth",a:"It was me. The fish and I regret nothing.", r:"You and the fish. A dangerous team."},
+  {t:"chaos",a:"The fish microwaved itself. It wanted to be warm.", r:"Poor fish. Okay. That's actually a bit sad."},
+  {t:"charm",a:"I'd never microwave fish near you. You deserve fresh air.", r:"Fresh air? That's very thoughtful. I'm blushing. It's not the fish."}]},
+ {q:"Why did you write “SANTA OWES ME MONEY” on a bathroom wall?", o:[
+  {t:"lie",  a:"That's not my handwriting.", r:"Not your handwriting? You signed it. With a heart.", ev:"Elf Forensics handwriting report: 99.8% match. Signed “— {n} ♡”."},
+  {t:"truth",a:"You owe me a bike from 2009.", r:"…The bike. I remember the bike. That's fair. I'm sorry."},
+  {t:"chaos",a:"You DO owe me money. Pay up, big man.", r:"I don't carry money. I carry gifts and regret."},
+  {t:"charm",a:"Forget the money. You can pay me in hugs.", r:"Hugs I can do. Unlimited hugs. Ho ho."}]},
+ {q:"Why do you talk to your plants in a fake British accent?", o:[
+  {t:"lie",  a:"I don't talk to plants. That's weird.", r:"Not weird? You named a cactus Gerald Two.", ev:"Voice memo, 7:02am: “Good mornin', Gerald Two. Lovely weather for photosynthesis, innit?”"},
+  {t:"truth",a:"They grow faster when I sound posh.", r:"Science agrees. Probably. Jingles, write a paper."},
+  {t:"chaos",a:"The plants talk back. In French.", r:"Then they're more cultured than both of us."},
+  {t:"charm",a:"I'd talk to you in any accent you want, Santa.", r:"Any accent? …Do the pirate one. No, wait. Don't. I'll blush."}]}
+];
+const FINAL = {q:"Last one, {n}. If you could have ANY gift, what is it?", o:[
+  {t:"charm",a:"Honestly? Just a hug from you, Santa.", r:"A hug. From me. Ho ho… oh no. I'm melting."},
+  {t:"lie",  a:"Just world peace and good vibes.", r:"World peace? Your wishlist says “a live crocodile” and “the moon (whole)”.", ev:"Wishlist, updated 2 minutes ago: live crocodile · the moon (whole) · a tank (army) · Gerald's address"},
+  {t:"truth",a:"A crocodile. A real one. Named Steve.", r:"Steve the crocodile. Hmm. The elves are already scared of him and he doesn't exist yet."},
+  {t:"chaos",a:"I want your job, Santa. And your beard.", r:"You'll never take my beard. Many have tried. The Easter Bunny still has nightmares."}]};
+
+const LIE_OK = [
+  "Hmm. Jingles found nothing. Whatever, man. It's Christmas.",
+  "…The file is empty. And honestly? I'm too relaxed to care right now.",
+  "My sources are quiet. Everything is quiet. Everything is beautiful, {n}.",
+  "Jingles shrugged. I shrugged. We're all just shrugging, {n}. Peace."
+];
+
+const ENDINGS = {
+  banned:{e:"🚫",t:"Banned From the North Pole",d:"Caught lying {c} times. Every reindeer has your photo. Rudolph has a dartboard with your face on it."},
+  goblin:{e:"🧌",t:"Chaos Goblin",d:"Santa has filed a restraining order. Jingles has filed for your autograph. The pigeon is also involved."},
+  smooth:{e:"🕶️",t:"Smooth Criminal",d:"You lied to Santa's face and got away with it. He is quitting and opening a hot dog stand."},
+  honest:{e:"🪨",t:"Honest to a Fault",d:"You told the truth every single time. Santa respects you deeply. You're still getting coal. Premium coal."},
+  angel:{e:"😇",t:"Certified Angel",d:"Somehow you're on the nice list. Santa checked it twice. Then a third time. Then called his lawyer."},
+  naughty:{e:"😈",t:"Naughty List, Page One",d:"Not just naughty. Page one. In bold. They printed it on a mug at the workshop."},
+  maybe:{e:"🤷",t:"The “We'll See” Pile",d:"Santa sighs, puts you down gently, and whispers “we'll see”. Somewhere, a pigeon laughs."}
+};
+Object.assign(ENDINGS,{
+  pigeon:{e:"🐦",t:"Married to a Pigeon",d:"Santa has accepted your marriage to Gerald. The wedding is on the 25th. Gerald wants a hot dog cake."},
+  kevin:{e:"👤",t:"Kevin Won",d:"Kevin took over halfway through. Kevin is on the naughty list. You are on the nice list. Kevin is furious."},
+  liar:{e:"🤥",t:"Pathological Liar",d:"Six questions. Six lies. Santa has started lying back to you out of respect. Your gift is “definitely real”."},
+  coal:{e:"⚫",t:"Personal Coal Mine",d:"You didn't get coal. You got the whole mine. Jingles is already digging. Merry Christmas, I guess."},
+  cried:{e:"😭",t:"You Made Santa Cry",d:"Santa is sobbing into his beard. Nobody has been this nice since 1891. He's giving you Rudolph. Please feed him."},
+  intern:{e:"🧝",t:"Santa's New Intern",d:"Two lies, two truths, two unhinged. Perfect balance. Santa hired you on the spot. Unpaid. Obviously."},
+  downbad:{e:"🫠",t:"Down Bad for Santa",d:"You flirted so hard Santa took his coat off and refuses to put it back on. Mrs Claus is on her way. Run."},
+  croc:{e:"🐊",t:"Steve Is Coming",d:"Santa approved the crocodile. Steve ships on the 24th. He is already hungry. Good luck."}
+});
+const ORDER = ["pigeon","kevin","downbad","liar","coal","cried","banned","goblin","smooth","honest","intern","croc","angel","naughty","maybe"];
+
+const app = document.getElementById("app");
+let S;
+
+function store(k,v){try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||"null"); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; }}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fill(s){return s.replaceAll("{n}",S.name)}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+function scene(withHud){
+  const sc=el("div","scene"); sc.id="scene";
+  const shots=el("div","shots");
+  MOODS.forEach(m=>{const i=el("img","shot"); i.src=`img/santa-${m}.webp`; i.alt=`Santa looking ${m}`; i.dataset.m=m; shots.appendChild(i)});
+  sc.appendChild(shots);
+  if(withHud){
+    const hud=el("div","hud");
+    const meter=el("div","meter"); const face=el("img"); face.src="img/santa-face.png"; face.alt=""; face.id="marker"; meter.appendChild(face);
+    const qc=el("div","qcount"); qc.id="qcount";
+    hud.append(qc,meter); sc.appendChild(hud);
+  }
+  return sc;
+}
+function mood(m){document.querySelectorAll("#scene img.shot").forEach(i=>i.classList.toggle("on",i.dataset.m===m))}
+function bump(){const s=document.getElementById("scene");s.classList.remove("bump");void s.offsetWidth;s.classList.add("bump")}
+
+let typer=null;
+function typeInto(node,text,done){
+  clearInterval(typer); node.textContent=""; let i=0;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){node.textContent=text;done&&done();return}
+  typer=setInterval(()=>{node.textContent=text.slice(0,++i); if(i>=text.length){clearInterval(typer);const d=done;done=null;d&&d()}},22);
+  node.closest(".bubble").onclick=()=>{clearInterval(typer);node.textContent=text;const d=done;done=null;d&&d()};
+}
+
+function intro(){
+  app.innerHTML="";
+  const box=el("section","intro");
+  box.appendChild(scene(false));
+  const h=el("h1"); h.innerHTML="Santa Knows <span>Too Much</span>"; box.appendChild(h);
+  box.appendChild(el("p",null,"Sit on Santa's lap. He's suspiciously well informed. Lie, confess or go feral to get on the nice list."));
+  const nb=el("div","namebox");
+  const lb=el("label",null,"Your name (Santa will use it)"); lb.htmlFor="nm";
+  const inp=el("input"); inp.id="nm"; inp.maxLength=16; inp.placeholder="e.g. Rahul"; inp.autocomplete="off";
+  const saved=store("skm_name"); if(saved) inp.value=saved;
+  nb.append(lb,inp); box.appendChild(nb);
+  const go=el("button","cta","Sit on Santa's lap"); box.appendChild(go);
+  const found=store("skm_found")||[];
+  box.appendChild(el("div","found",`Endings found: ${found.length} of ${ORDER.length}`));
+  app.appendChild(box); mood("happy");
+  const start=()=>{startMusic();const n=inp.value.trim().slice(0,16); store("skm_name",n); begin(n||"kiddo")};
+  go.onclick=start; inp.onkeydown=e=>{if(e.key==="Enter")start()};
+}
+
+function pickQs(){
+  const n=ROUNDS-1; let seen=store("skm_seen")||[];
+  let fresh=shuffle(Q.filter(q=>!seen.includes(q.q)));
+  if(fresh.length<n){ seen=[]; fresh=shuffle(Q); }
+  const pick=fresh.slice(0,n); store("skm_seen",seen.concat(pick.map(q=>q.q)));
+  return pick;
+}
+function begin(name){
+  S={name,qs:pickQs().concat([FINAL]),i:0,score:50,caught:0,liesOK:0,truths:0,chaos:0,charm:0,picks:[]};
+  app.innerHTML="";
+  const bubble=el("div","bubble"); const p=el("p"); p.append(el("span","who","SANTA")); const txt=el("span"); txt.id="say"; p.appendChild(txt); bubble.appendChild(p);
+  const thread=el("div"); thread.id="thread";
+  const choices=el("div","choices"); choices.id="choices";
+  app.append(scene(true),bubble,thread,choices);
+  setMeter(); ask();
+}
+
+function setMeter(){const v=Math.max(0,Math.min(100,S.score)); document.getElementById("marker").style.left=(4+v*.92)+"%"}
+
+function ask(){
+  const q=S.qs[S.i];
+  document.getElementById("qcount").textContent=`Question ${S.i+1} of ${ROUNDS}`;
+  document.getElementById("thread").innerHTML="";
+  mood(S.i===0?"happy":"neutral");
+  const ch=document.getElementById("choices"); ch.innerHTML="";
+  typeInto(document.getElementById("say"),fill(q.q),()=>{
+    if(ch.childElementCount) return;
+    shuffle(q.o).forEach(o=>{const b=el("button","choice",fill(o.a)); b.onclick=()=>{Sfx.tap();answer(o)}; ch.appendChild(b)});
+  });
+}
+
+function answer(o){
+  const ch=document.getElementById("choices"); ch.innerHTML="";
+  const th=document.getElementById("thread");
+  th.appendChild(el("div","you",fill(o.a)));
+  let line=o.r, m="neutral", ev=null, d=0;
+  if(o.t==="lie"){
+    if(Math.random()<0.3){ S.liesOK++; d=18; line=LIE_OK[Math.floor(Math.random()*LIE_OK.length)]; m="bong"; }
+    else { S.caught++; d=-20; ev=o.ev;
+      if(S.caught>=3){ m="gun"; line+=" I'm not saying I'll do anything. I'm just holding this. Festively."; }
+      else if(S.caught===2){ m="slap"; line+=" Lie to me one more time, {n}. I dare you."; }
+      else m="angry"; }
+  } else if(o.t==="truth"){ S.truths++; d=6; m="happy"; }
+  else if(o.t==="charm"){ S.charm++; d=8;
+    if(S.charm>=2){ m="naked"; line+=" …Is it hot in here? The coat is coming off."; } else m="blush"; }
+  else { S.chaos++; d=Math.round(Math.random()*26)-10; m=Math.random()<.5?"shock":"confused"; }
+  S.picks.push(o.a); S.score+=d; setMeter(); mood(m);
+  if(ev){
+    bump();
+    const card=el("div","evidence");
+    card.append(el("div","from","Elf Jingles slides Santa a file"), el("span","stamp","CAUGHT"), el("div",null,fill(ev)));
+    th.appendChild(card);
+  }
+  typeInto(document.getElementById("say"),fill(line),()=>{
+    if(ch.childElementCount) return;
+    const last=S.i===ROUNDS-1;
+    const nx=el("button","cta",last?"Get Santa's verdict":"Next question");
+    nx.onclick=()=>{ if(last){ verdict(nx); } else { Sfx.tap(); S.i++; ask(); } };
+    ch.appendChild(nx); nx.focus({preventScroll:true});
+  });
+}
+
+function pickEnding(){
+  const has=a=>S.picks.includes(a);
+  const lies=S.caught+S.liesOK;
+  if(has("That pigeon and I are married now.")&&S.chaos>=2) return "pigeon";
+  if(has("They're for my 9 personalities. You've met Kevin.")&&S.chaos>=2) return "kevin";
+  if(S.charm>=3) return "downbad";
+  if(lies===ROUNDS) return "liar";
+  if(S.score<=5) return "coal";
+  if(S.score>=95) return "cried";
+  if(S.caught>=4) return "banned";
+  if(S.chaos>=4) return "goblin";
+  if(S.liesOK>=3) return "smooth";
+  if(S.truths===ROUNDS) return "honest";
+  if(S.truths===2&&lies===2&&S.chaos===2) return "intern";
+  if(has("A crocodile. A real one. Named Steve.")&&S.score>=55) return "croc";
+  if(S.score>=75) return "angel";
+  if(S.score<35) return "naughty";
+  return "maybe";
+}
+const END_MOOD={pigeon:"confused",kevin:"shock",downbad:"naked",liar:"slap",coal:"slap",cried:"blush",banned:"gun",goblin:"shock",smooth:"bong",honest:"neutral",intern:"happy",croc:"shock",angel:"blush",naughty:"angry",maybe:"confused"};
+
+function ending(){
+  const key=pickEnding(), E=ENDINGS[key];
+  const found=new Set(store("skm_found")||[]); found.add(key); store("skm_found",[...found]);
+  app.innerHTML="";
+  const box=el("section","ending");
+  box.appendChild(scene(false));
+  const card=el("div","card");
+  card.append(el("div","eyebrow",`Santa's verdict for ${S.name}`), el("div","emoji",E.e), el("h2",null,E.t), el("p",null,E.d.replace("{c}",S.caught)));
+  const stats=el("div","stats");
+  stats.append(el("span",null,`Lies caught: ${S.caught}`),el("span",null,`Lies that worked: ${S.liesOK}`),el("span",null,`Truths: ${S.truths}`),el("span",null,`Unhinged: ${S.chaos}`));
+  card.appendChild(stats); box.appendChild(card);
+  box.appendChild(el("div","found",`Endings found: ${found.size} of ${ORDER.length}`));
+  const share=`I got “${E.t}” ${E.e} in Santa Knows Too Much. Santa caught me lying ${S.caught} time${S.caught===1?"":"s"}. Bet you can't fool him. ${SHARE_URL}`;
+  const ta=el("textarea","sharetext"); ta.id="share"; ta.rows=4; ta.readOnly=true; ta.value=share;
+  const toast=el("div","toast"); toast.setAttribute("role","status");
+  const row=el("div","row");
+  const cp=el("button","cta","Copy my result");
+  cp.onclick=()=>{
+    const fail=()=>{ta.select();toast.textContent="Select the text below and copy it."};
+    try{ navigator.clipboard.writeText(share).then(()=>toast.textContent="Copied. Go humiliate your group chat.",fail); }catch(e){ fail(); }
+  };
+  const again=el("button","ghost","Sit on his lap again"); again.onclick=()=>begin(S.name);
+  row.append(cp,again); box.append(row,toast,ta);
+  box.appendChild(el("div","foot","Santa's questions change every time. 15 endings to find. Some are secret."));
+  app.appendChild(box); mood(END_MOOD[key]);
+}
+
+
+/* ---- Music: original chiptune-bell arrangement of "Jingle Bells" (public domain), synthesized live ---- */
+const Music=(()=>{
+  const N={C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196,A3:220,B3:246.94,C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+  const A=[["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4]];
+  const MEL=[...A,["F5",1],["F5",1],["F5",1.5],["F5",.5],["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],["E5",1],["D5",1],["D5",1],["E5",1],["D5",2],["G5",2],
+             ...A,["F5",1],["F5",1],["F5",1.5],["F5",.5],["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],["G5",1],["G5",1],["F5",1],["D5",1],["C5",4]];
+  const CH={C:["C3","G3"],F:["F3","C4"],D:["D3","A3"],G:["G3","D4"]};
+  const BARS=["C","C","C","C","F","C","D","G","C","C","C","C","F","C","G","C"];
+  const BPM=168, SPB=60/BPM, LOOP=BARS.length*4;
+  let ctx=null,master=null,noise=null,timer=null,startAt=0,nextBeat=0,mi=0,mt=0,playing=false;
+  function init(){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    master=ctx.createGain();master.gain.value=0.16;master.connect(ctx.destination);
+    const len=ctx.sampleRate*0.3;noise=ctx.createBuffer(1,len,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  }
+  function bell(f,t,dur){
+    for(const [mult,type,vol] of [[1,"triangle",.5],[2,"sine",.18],[4.01,"sine",.06]]){
+      const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f*mult;
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+Math.max(0.25,dur*SPB*1.1));
+      o.connect(g);g.connect(master);o.start(t);o.stop(t+dur*SPB*1.2+0.3);
+    }
+  }
+  function bass(f,t){const o=ctx.createOscillator(),g=ctx.createGain();o.type="square";o.frequency.value=f;
+    const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=700;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+SPB*0.8);
+    o.connect(lp);lp.connect(g);g.connect(master);o.start(t);o.stop(t+SPB);}
+  function jingle(t,v){const s=ctx.createBufferSource();s.buffer=noise;const hp=ctx.createBiquadFilter();hp.type="highpass";hp.frequency.value=7000;
+    const g=ctx.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);s.connect(hp);hp.connect(g);g.connect(master);s.start(t);s.stop(t+0.15);}
+  function schedule(){
+    const ahead=ctx.currentTime+0.25;
+    while(startAt+mt*SPB<ahead){const [n,d]=MEL[mi];bell(N[n],startAt+mt*SPB,d);mt+=d;mi++;if(mi>=MEL.length){mi=0;}}
+    while(startAt+nextBeat*SPB<ahead){
+      const t=startAt+nextBeat*SPB,b=nextBeat%LOOP,bar=Math.floor(b/4),beat=b%4,ch=CH[BARS[bar]];
+      bass(N[ch[beat%2]],t);jingle(t,beat%2?0.05:0.09);jingle(t+SPB/2,0.035);nextBeat++;
+    }
+  }
+  return {
+    play(){ if(!ctx)init(); if(ctx.state==="suspended")ctx.resume(); if(playing)return; playing=true;
+      startAt=ctx.currentTime+0.1;nextBeat=0;mi=0;mt=0;master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(0.16,ctx.currentTime);
+      timer=setInterval(schedule,60);schedule(); },
+    stop(){ if(!playing)return; playing=false;clearInterval(timer);
+      master.gain.setTargetAtTime(0.0001,ctx.currentTime,0.05);
+      const old=master;setTimeout(()=>{try{old.disconnect()}catch(e){};master=ctx.createGain();master.gain.value=0.16;master.connect(ctx.destination);},300); },
+    get playing(){return playing}
+  };
+})();
+let muted=!!store("skm_muted");
+function soundBtn(){
+  let b=document.getElementById("snd");
+  if(!b){b=document.createElement("button");b.id="snd";b.className="snd";document.body.appendChild(b);
+    b.onclick=()=>{muted=!muted;store("skm_muted",muted);if(muted)Music.stop();else Music.play();soundBtn();};}
+  b.setAttribute("aria-label",muted?"Turn music on":"Turn music off");b.title=b.getAttribute("aria-label");
+  b.innerHTML=muted
+   ?'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+   :'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+}
+function startMusic(){ if(!muted) Music.play(); }
+/* ---- Sound effects ---- */
+const Sfx=(()=>{
+  let ctx=null,out=null,nb=null;
+  function ok(){ if(muted) return false; if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();out.gain.value=.35;out.connect(ctx.destination);
+    const len=ctx.sampleRate*.5;nb=ctx.createBuffer(1,len,ctx.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;}
+    if(ctx.state==="suspended")ctx.resume(); return true; }
+  function tone(f,t,dur,type="triangle",vol=.5){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05);}
+  function hit(t,vol,freq=6000,dur=.1){const s=ctx.createBufferSource();s.buffer=nb;const f=ctx.createBiquadFilter();f.type="bandpass";f.frequency.value=freq;f.Q.value=.8;
+    const g=ctx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+dur+.02);}
+  return {
+    tap(){ if(!ok())return; const t=ctx.currentTime; tone(1046.5,t,.12,"square",.12); tone(1568,t+.05,.22,"triangle",.35); hit(t,.25,8000,.08); },
+    drumroll(sec){ if(!ok())return; const t0=ctx.currentTime; let t=t0, gap=.07;
+      while(t<t0+sec){ hit(t,.08+.35*((t-t0)/sec),1800,.07); t+=gap; gap=Math.max(.03,gap*.97); }
+      tone(98,t0,sec,"sine",.15); },
+    tada(){ if(!ok())return; const t=ctx.currentTime;
+      hit(t,.6,900,.35); [523.25,659.25,783.99].forEach((f,i)=>tone(f,t+i*.07,.5,"triangle",.3));
+      [523.25,659.25,783.99,1046.5].forEach(f=>tone(f,t+.28,1.2,"triangle",.28)); [2093,2637].forEach((f,i)=>tone(f,t+.3+i*.08,.8,"sine",.08));
+      for(let i=0;i<6;i++) hit(t+.3+i*.06,.12,9000,.12); }
+  };
+})();
+function verdict(btn){
+  btn.disabled=true; btn.textContent="Santa is checking his list…";
+  document.querySelectorAll(".choices .cta").forEach(b=>b.disabled=true);
+  mood("neutral"); Sfx.drumroll(1.6);
+  setTimeout(()=>{ S.i++; ending(); Sfx.tada(); },1700);
+}
+
+soundBtn();
+intro();
+</script>
+
+</body>
+</html>
